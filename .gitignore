@@ -4,3 +4,9 @@ OC Dataset kaggle new/
 OralCancer/
 oral-cancer-detection/node_modules/
 oral-cancer-detection/build/
+backend/venv/
+.venv/
+keras_model.h5
+venv/
+__pycache__/
+*.pyc
