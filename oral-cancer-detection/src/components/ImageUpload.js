@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Button,
   Card,
@@ -16,6 +16,8 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import { useDropzone } from "react-dropzone";
 import { jsPDF } from "jspdf";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const ImageUpload = () => {
   const [image, setImage] = useState(null);
@@ -23,9 +25,11 @@ const ImageUpload = () => {
   const [prediction, setPrediction] = useState(null);
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem("darkMode") === "true"; // Load from storage
+  });
 
-  // Theme Switching
+  // Apply theme globally
   const theme = createTheme({
     palette: {
       mode: darkMode ? "dark" : "light",
@@ -34,6 +38,15 @@ const ImageUpload = () => {
     },
   });
 
+  // Toggle dark mode and save preference
+  const handleToggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const newMode = !prev;
+      localStorage.setItem("darkMode", newMode); // Save to storage
+      return newMode;
+    });
+  };
+
   // Drag & Drop functionality
   const { getRootProps, getInputProps } = useDropzone({
     accept: "image/*",
@@ -41,12 +54,12 @@ const ImageUpload = () => {
       const file = acceptedFiles[0];
       if (file) {
         setImage(file);
-
         const reader = new FileReader();
         reader.onloadend = () => {
           setPreview(reader.result);
         };
         reader.readAsDataURL(file);
+        toast.success("Image uploaded successfully!");
       }
     },
   });
@@ -55,7 +68,7 @@ const ImageUpload = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!image) {
-      alert("Please select an image.");
+      toast.error("Please select an image.");
       return;
     }
 
@@ -76,9 +89,10 @@ const ImageUpload = () => {
       const data = await response.json();
       setPrediction(data);
       setUploadProgress(100);
+      toast.success("Prediction successful!");
     } catch (error) {
       console.error("Error:", error);
-      alert("Failed to connect to the server.");
+      toast.error("Failed to connect to the server.");
     } finally {
       setLoading(false);
       setTimeout(() => setUploadProgress(0), 1000);
@@ -99,6 +113,7 @@ const ImageUpload = () => {
     }
 
     doc.save("OncoGuard_Report.pdf");
+    toast.success("Report downloaded!");
   };
 
   // Reset and allow re-upload
@@ -106,6 +121,7 @@ const ImageUpload = () => {
     setImage(null);
     setPreview(null);
     setPrediction(null);
+    toast.info("You can now upload a new image.");
   };
 
   return (
@@ -121,11 +137,8 @@ const ImageUpload = () => {
           color: "text.primary",
         }}
       >
-        <Box sx={{ position: "absolute", top: 10, right: 10 }}>
-          <IconButton onClick={() => setDarkMode(!darkMode)} color="primary">
-            {darkMode ? <LightModeIcon /> : <DarkModeIcon />}
-          </IconButton>
-        </Box>
+        {/* Dark Mode Toggle Button */}
+
 
         <Typography variant="h3" gutterBottom sx={{ fontWeight: "bold" }}>
           OncoGuard

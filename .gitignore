@@ -1,0 +1,6 @@
+split_dataset/
+checkpoints/
+OC Dataset kaggle new/
+OralCancer/
+oral-cancer-detection/node_modules/
+oral-cancer-detection/build/
